@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NESA Results</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="orange-trails" aria-hidden="true"><span></span><span></span><span></span></div>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow"><span class="brand-mark">N</span> NESA</p>
+        <span class="authority">National Examination &amp; School Inspection Authority</span>
+      </div>
+      <nav><a class="active" href="#lookup">Results</a><a href="#how-it-works">How it works</a><span class="language">EN</span></nav>
+      <nav><a class="active" href="#lookup">Results</a><a href="/technology">Technology</a><a href="#how-it-works">How it works</a><span class="language">EN</span></nav>
+    </header>
+
+    <section class="hero reveal" id="lookup">
+      <div class="hero-copy"><p class="portal-pill"><span></span> OFFICIAL RESULTS PORTAL</p><h1>National Examination <em>Results</em></h1><p>Enter your candidate ID to view your official examination result.</p></div>
+      <div class="seal"><div class="seal-core"><b>N</b><strong>NESA</strong><small>OFFICIAL REGISTRY</small></div></div>
+      <form class="lookup-form" id="lookupForm"><label for="candidate">Candidate ID</label><div class="lookup-row"><span class="search-icon">⌕</span><input id="candidate" inputmode="numeric" placeholder="Enter your candidate ID" aria-label="Candidate ID"><button id="search" type="submit">Get Results <span>→</span></button></div><small>Use the ID printed on your examination registration.</small></form>
+    </section>
+
+    <section class="filters reveal" aria-label="Additional filters"><label>Exam ID<input id="exam" inputmode="numeric" placeholder="Optional exam ID"></label><button id="clear" class="quiet" type="button">Clear search</button></section>
+
+    <section class="summary reveal" aria-live="polite">
+      <div><span>Records <i>01</i></span><strong id="recordCount">--</strong></div>
+      <div><span>Average score <i>02</i></span><strong id="average">--</strong><small>out of 5</small></div>
+      <div><span>Highest score <i>03</i></span><strong id="highest">--</strong><small>top performance</small></div>
+    </section>
+
+    <section class="results-panel" id="results">
+      <div class="panel-heading"><div><p class="kicker">Registry</p><h2>Exam results</h2></div><span id="message">Loading...</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Candidate</th><th>Exam</th><th>Answers</th><th>Score</th><th>Scanned</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="how reveal" id="how-it-works"><p class="kicker">HOW IT WORKS</p><h2>Check your result in three steps.</h2><div class="steps"><article><b>01</b><h3>Find your ID</h3><p>Use the candidate number on your examination documents.</p></article><article><b>02</b><h3>Enter your details</h3><p>Search the secure NESA results registry.</p></article><article><b>03</b><h3>View your result</h3><p>Review your answers, score, and scan record.</p></article></div></section>
+    <section class="owner-card reveal" aria-label="Project owner">
+      <div class="owner-photo"><img src="{{ url_for('static', filename='owner.jpg') }}" alt="Portrait of Micomyiza Isaac Kizito" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid'"><span class="owner-initials">MIK</span><span class="photo-ring"></span></div>
+      <div class="owner-copy"><p class="kicker">OFFICIAL REGISTRY DEVELOPER</p><h2>Micomyiza Isaac Kizito</h2><p>Developer and designer of this national examination technology.</p><div class="owner-meta"><span><b>MIK</b> CREATOR</span><span><b>OMR + QR</b> ENGINE</span></div></div>
+      <div class="owner-badge">CREATOR<br><strong>2026</strong></div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    }
+    function render(records) {
+      $('recordCount').textContent = records.length;
+      const scores = records.map((record) => Number(record.score)).filter(Number.isFinite);
+      $('average').textContent = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '--';
+      $('highest').textContent = scores.length ? Math.max(...scores) : '--';
+      $('rows').innerHTML = records.length ? records.map((record) => `<tr><td class="candidate-id">${escapeHtml(record.candidate_id)}</td><td>${escapeHtml(record.exam_id)}</td><td class="answers">${escapeHtml(record.answers)}</td><td><b class="score">${escapeHtml(record.score)}</b></td><td>${escapeHtml(record.scan_time)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No results match this search.</td></tr>';
+      $('message').textContent = `${records.length} record${records.length === 1 ? '' : 's'}`;
+    }
+    async function loadResults() {
+      $('message').textContent = 'Loading...';
+      const params = new URLSearchParams();
+      if ($('candidate').value) params.set('candidate_id', $('candidate').value);
+      if ($('exam').value) params.set('exam_id', $('exam').value);
+      try {
+        const response = await fetch(`/api/results?${params}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Unable to load results.');
+        render(data);
+      } catch (error) { $('message').textContent = error.message; $('rows').innerHTML = '<tr><td colspan="5" class="empty error">Database connection unavailable.</td></tr>'; }
+    }
+    $('lookupForm').addEventListener('submit', (event) => { event.preventDefault(); loadResults(); document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('clear').addEventListener('click', () => { $('candidate').value = ''; $('exam').value = ''; loadResults(); });
+    document.querySelectorAll('input').forEach((input) => input.addEventListener('keydown', (event) => { if (event.key === 'Enter') loadResults(); }));
+    $('recordCount').textContent = '--';
+    $('average').textContent = '--';
+    $('highest').textContent = '--';
+    $('message').textContent = 'Enter a candidate ID to begin';
+    $('rows').innerHTML = '<tr><td colspan="5" class="empty">Your private result will appear here after lookup.</td></tr>';
+  </script>
+</body>
+</html>

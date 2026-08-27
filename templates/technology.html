@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Technology | NESA Results</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+  <div class="orange-trails" aria-hidden="true"><span></span><span></span><span></span></div>
+  <main class="shell simple-page technology-page">
+    <header class="topbar"><div><p class="eyebrow"><span class="brand-mark">N</span> NESA</p><span class="authority">National Examination &amp; School Inspection Authority</span></div><nav><a href="/">Home</a><a href="/check-results">Check results</a><a class="active" href="/technology">Technology</a><a href="/help">Help</a></nav></header>
+    <section class="page-heading"><p class="kicker">EXAMINATION TECHNOLOGY</p><h1>Accurate by design.</h1><p>Two technologies work together to turn every completed paper into a trusted examination record.</p></section>
+    <section class="tech-intro"><div class="tech-portrait"><img src="{{ url_for('static', filename='omr.jpg') }}" alt="OMR examination marking" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid'"><span>OMR</span></div><div><p class="kicker">01 / OPTICAL MARK RECOGNITION</p><h2>Reading the answer sheet</h2><p>OMR analyzes the marked bubbles on a paper or captured image. It finds the answer rows, measures the ink inside each option, and identifies the clearest selected answer.</p></div></section>
+    <section class="tech-intro reverse"><div class="tech-portrait"><img src="{{ url_for('static', filename='qr.jpg') }}" alt="QR code used for examination identification" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid'"><span>QR</span></div><div><p class="kicker">02 / QR IDENTIFICATION</p><h2>Connecting the paper to a student</h2><p>A QR code carries the numeric candidate and examination IDs. The scanner reads it before processing answers, so each result is connected to the correct examination record.</p></div></section>
+    <section class="pipeline"><p class="kicker">THE SCAN PIPELINE</p><h2>From paper to protected result.</h2><div class="pipeline-track"><article><b>01</b><h3>Identify</h3><p>Decode the QR code.</p></article><i>→</i><article><b>02</b><h3>Read</h3><p>Measure marked bubbles.</p></article><i>→</i><article><b>03</b><h3>Validate</h3><p>Calculate the score.</p></article><i>→</i><article><b>04</b><h3>Store</h3><p>Save the official record.</p></article></div></section>
+    <section class="designer-card"><div class="designer-avatar"><img src="{{ url_for('static', filename='owner.jpg') }}" alt="Portrait of Micomyiza Isaac Kizito" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid'"><span>MIK</span></div><div><p class="kicker">OFFICIAL REGISTRY DEVELOPER</p><h2>Micomyiza Isaac Kizito</h2><p>Designed and developed the OMR scanning and QR identification workflow behind this results portal.</p></div><span class="designer-line"></span></section>
+  </main>
+</body>
+</html>
